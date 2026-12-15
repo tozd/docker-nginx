@@ -2,6 +2,11 @@
 
 trap 'echo "ERROR: $BASH_SOURCE:$LINENO $BASH_COMMAND" >&2' ERR
 
+# nginx writes its PID file only after it has read its configuration, so other programs can wait for the file to know
+# when nginx is ready to be signaled. A PID file which nginx left when it did not exit cleanly (e.g., the container was
+# killed) would make them signal too early, or signal an unrelated process, so it is removed. nginx is not running here.
+rm -f /run/nginx.pid
+
 # The client's address is taken from the X-Forwarded-For header by skipping trusted addresses
 # from its right end, so addresses which the client itself put into the header are ignored.
 if [ -n "$SET_REAL_IP_FROM" ]; then
